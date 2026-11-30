@@ -8,6 +8,8 @@ environment:
 
 dependencies:
   cryptography: ^2.9.0
+  firebase_core: ^5.2.0
+  firebase_crashlytics: ^6.1.0
   flutter:
     sdk: flutter
   flutter_secure_storage: ^11.2.0
