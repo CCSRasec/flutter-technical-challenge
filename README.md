@@ -9,7 +9,7 @@ App de extrato e gestão financeira: saldo com opção de ocultar (revelar pede 
 | Flutter | **3.50.1** (stable), fixado em `.fvmrc` |
 | Dart | 3.14.0 (null safety) |
 | FVM | recomendado (`fvm install` lê o `.fvmrc`) |
-| Android | SDK com API mínima do Flutter 3.50; JDK 17 |
+| Android | SDK com API mínima do Flutter 3.50; JDK 21 (o do Android Studio) |
 | iOS | Xcode compatível com Flutter 3.50 (opcional) |
 
 Sem FVM, troque `fvm flutter` por `flutter` nos comandos abaixo (com a mesma versão).
