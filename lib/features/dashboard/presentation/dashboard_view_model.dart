@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 
 import '../../../core/money/money.dart';
 import '../../../core/platform/device_security.dart';
+import '../../../core/platform/local_authenticator.dart';
 import '../../../core/preferences/user_preferences.dart';
 import '../../../core/result/result.dart';
 import '../../../core/time/local_calendar.dart';
@@ -101,6 +102,7 @@ final class DashboardViewModel extends ChangeNotifier {
     required this._preferences,
     required this._calendar,
     this._deviceSecurity,
+    this._authenticator,
     DateTime Function()? now,
     this.recentCount = 5,
     this.chartCoinId = 'bitcoin',
@@ -115,6 +117,7 @@ final class DashboardViewModel extends ChangeNotifier {
   final UserPreferences _preferences;
   final LocalCalendar _calendar;
   final DeviceSecurity? _deviceSecurity;
+  final LocalAuthenticator? _authenticator;
   final DateTime Function() _now;
   final int recentCount;
   final String chartCoinId;
@@ -153,10 +156,24 @@ final class DashboardViewModel extends ChangeNotifier {
     _notify();
   }
 
-  Future<void> toggleBalanceVisibility() async {
+  /// Ocultar é livre; revelar pede biometria ou senha do aparelho.
+  /// Devolve `false` quando o usuário não se autenticou.
+  Future<bool> toggleBalanceVisibility() async {
+    if (_balanceHidden && !await _confirmIdentity()) return false;
     _balanceHidden = !_balanceHidden;
     _notify();
     await _preferences.saveBalanceHidden(hidden: _balanceHidden);
+    return true;
+  }
+
+  Future<bool> _confirmIdentity() async {
+    final authenticator = _authenticator;
+    if (authenticator == null) return true;
+    final outcome = await authenticator.authenticate(
+      reason: 'Confirme sua identidade para ver o saldo',
+    );
+    // Sem bloqueio configurado não há o que pedir; o dashboard já avisa.
+    return outcome != AuthOutcome.denied;
   }
 
   Future<void> refresh() async {

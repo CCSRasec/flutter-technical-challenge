@@ -6,6 +6,8 @@
 	<true/>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
+	<key>NSFaceIDUsageDescription</key>
+	<string>Usamos o Face ID para mostrar o seu saldo.</string>
 	<key>CFBundleDisplayName</key>
 	<string>Extrato Financeiro</string>
 	<key>CFBundleExecutable</key>

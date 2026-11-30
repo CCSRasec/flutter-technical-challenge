@@ -15,6 +15,7 @@ AppDependencies testDependencies({
   CryptoRepository? crypto,
   MemoryPreferences? preferences,
   bool? deviceLockEnabled = true,
+  FakeAuthenticator? authenticator,
 }) => AppDependencies(
   transactionRepository: transactions,
   cryptoRepository: crypto ?? FakeCryptoRepository(),
@@ -22,6 +23,7 @@ AppDependencies testDependencies({
   calendar: saoPaulo,
   now: () => agora,
   deviceSecurity: FakeDeviceSecurity(deviceLockEnabled),
+  authenticator: authenticator,
 );
 
 /// Tela alta de celular: o dashboard inteiro cabe sem rolar.

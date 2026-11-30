@@ -34,6 +34,7 @@ class FinanceApp extends StatelessWidget {
             preferences: deps.preferences,
             calendar: deps.calendar,
             deviceSecurity: deps.deviceSecurity,
+            authenticator: deps.authenticator,
             now: deps.now,
           )..init(),
         ),

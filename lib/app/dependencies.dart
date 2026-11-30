@@ -3,6 +3,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../core/formatting/app_formatters.dart';
 import '../core/platform/device_security.dart';
+import '../core/platform/local_authenticator.dart';
 import '../core/preferences/user_preferences.dart';
 import '../core/time/local_calendar.dart';
 import '../features/crypto/data/datasources/coingecko_remote_data_source.dart';
@@ -25,6 +26,7 @@ final class AppDependencies {
     required this.calendar,
     required this.now,
     this.deviceSecurity,
+    this.authenticator,
   });
 
   static Future<AppDependencies> production(AppConfig config) async {
@@ -54,6 +56,7 @@ final class AppDependencies {
       calendar: const DeviceCalendar(),
       now: now,
       deviceSecurity: const MethodChannelDeviceSecurity(),
+      authenticator: DeviceLocalAuthenticator(),
     );
   }
 
@@ -63,6 +66,7 @@ final class AppDependencies {
   final LocalCalendar calendar;
   final DateTime Function() now;
   final DeviceSecurity? deviceSecurity;
+  final LocalAuthenticator? authenticator;
 
   AppFormatters get formatters => AppFormatters(calendar);
 }

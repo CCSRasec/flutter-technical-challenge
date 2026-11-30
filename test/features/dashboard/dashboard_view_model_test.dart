@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:extrato_financeiro/core/money/money.dart';
+import 'package:extrato_financeiro/core/platform/local_authenticator.dart';
 import 'package:extrato_financeiro/core/result/result.dart';
 import 'package:extrato_financeiro/features/crypto/domain/entities/crypto_wallet.dart';
 import 'package:extrato_financeiro/features/dashboard/presentation/dashboard_view_model.dart';
@@ -33,6 +34,7 @@ void main() {
     FakeCryptoRepository? crypto,
     MemoryPreferences? prefs,
     bool? deviceLock = true,
+    FakeAuthenticator? auth,
   }) async {
     final store = TransactionsStore(
       FakeTransactionRepository([transacoes ?? snapshotDe([])]),
@@ -44,6 +46,7 @@ void main() {
       preferences: prefs ?? MemoryPreferences(),
       calendar: saoPaulo,
       deviceSecurity: FakeDeviceSecurity(deviceLock),
+      authenticator: auth,
       now: () => agora,
       recentCount: 2,
     );
@@ -129,6 +132,54 @@ void main() {
     await vm.toggleBalanceVisibility();
     expect(vm.balanceHidden, isFalse);
     expect(prefs.balanceHidden, isFalse);
+  });
+
+  group('revelar saldo exige autenticação', () {
+    test('autenticado: revela e grava a preferência', () async {
+      final prefs = MemoryPreferences(balanceHidden: true);
+      final auth = FakeAuthenticator();
+      final vm = await criar(prefs: prefs, auth: auth);
+      await vm.init();
+
+      expect(await vm.toggleBalanceVisibility(), isTrue);
+      expect(vm.balanceHidden, isFalse);
+      expect(prefs.balanceHidden, isFalse);
+      expect(auth.calls, 1);
+    });
+
+    test('negado: continua oculto e não grava nada', () async {
+      final prefs = MemoryPreferences(balanceHidden: true);
+      final vm = await criar(
+        prefs: prefs,
+        auth: FakeAuthenticator(AuthOutcome.denied),
+      );
+      await vm.init();
+
+      expect(await vm.toggleBalanceVisibility(), isFalse);
+      expect(vm.balanceHidden, isTrue);
+      expect(prefs.balanceHidden, isTrue);
+    });
+
+    test('aparelho sem bloqueio: revela, não há como pedir', () async {
+      final vm = await criar(
+        prefs: MemoryPreferences(balanceHidden: true),
+        auth: FakeAuthenticator(AuthOutcome.unavailable),
+      );
+      await vm.init();
+
+      expect(await vm.toggleBalanceVisibility(), isTrue);
+      expect(vm.balanceHidden, isFalse);
+    });
+
+    test('ocultar não pede autenticação', () async {
+      final auth = FakeAuthenticator(AuthOutcome.denied);
+      final vm = await criar(auth: auth);
+      await vm.init();
+
+      expect(await vm.toggleBalanceVisibility(), isTrue);
+      expect(vm.balanceHidden, isTrue);
+      expect(auth.calls, 0);
+    });
   });
 
   test('carteira: sem chave fica indisponível sem afetar o saldo', () async {

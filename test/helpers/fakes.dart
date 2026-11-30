@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:extrato_financeiro/core/platform/device_security.dart';
+import 'package:extrato_financeiro/core/platform/local_authenticator.dart';
 import 'package:extrato_financeiro/core/preferences/user_preferences.dart';
 import 'package:extrato_financeiro/core/result/result.dart';
 import 'package:extrato_financeiro/core/time/local_calendar.dart';
@@ -93,6 +94,19 @@ final class MemoryPreferences implements UserPreferences {
   @override
   Future<void> saveBalanceHidden({required bool hidden}) async {
     balanceHidden = hidden;
+  }
+}
+
+final class FakeAuthenticator implements LocalAuthenticator {
+  FakeAuthenticator([this.outcome = AuthOutcome.authenticated]);
+
+  AuthOutcome outcome;
+  int calls = 0;
+
+  @override
+  Future<AuthOutcome> authenticate({required String reason}) async {
+    calls++;
+    return outcome;
   }
 }
 

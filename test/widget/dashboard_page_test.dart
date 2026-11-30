@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:extrato_financeiro/core/money/money.dart';
+import 'package:extrato_financeiro/core/platform/local_authenticator.dart';
 import 'package:extrato_financeiro/core/result/result.dart';
 import 'package:extrato_financeiro/features/crypto/domain/entities/crypto_wallet.dart';
 import 'package:extrato_financeiro/features/transactions/domain/entities/transaction.dart';
@@ -128,6 +129,28 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.bySemanticsLabel('Saldo disponível oculto'), findsOneWidget);
+  });
+
+  testWidgets('autenticação negada mantém o saldo oculto e avisa', (
+    tester,
+  ) async {
+    await pumpApp(
+      tester,
+      testDependencies(
+        transactions: FakeTransactionRepository([
+          snapshotDe([tx(cents: 98765)]),
+        ]),
+        preferences: MemoryPreferences(balanceHidden: true),
+        authenticator: FakeAuthenticator(AuthOutcome.denied),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('Mostrar saldo'));
+    await tester.pumpAndSettle();
+
+    expect(find.bySemanticsLabel('Saldo disponível oculto'), findsOneWidget);
+    expect(find.text('Saldo mantido oculto.'), findsOneWidget);
   });
 
   testWidgets('carteira cripto sem chave avisa e o resto funciona', (

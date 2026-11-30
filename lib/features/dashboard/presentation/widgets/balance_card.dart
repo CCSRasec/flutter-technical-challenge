@@ -49,13 +49,23 @@ class BalanceCard extends StatelessWidget {
             IconButton(
               tooltip: hidden ? 'Mostrar saldo' : 'Ocultar saldo',
               icon: Icon(hidden ? Icons.visibility : Icons.visibility_off),
-              onPressed: context
-                  .read<DashboardViewModel>()
-                  .toggleBalanceVisibility,
+              onPressed: () => _toggle(context),
             ),
           ],
         ),
       ),
     );
+  }
+
+  Future<void> _toggle(BuildContext context) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final changed = await context
+        .read<DashboardViewModel>()
+        .toggleBalanceVisibility();
+    if (!changed) {
+      messenger
+        ..hideCurrentSnackBar()
+        ..showSnackBar(const SnackBar(content: Text('Saldo mantido oculto.')));
+    }
   }
 }
