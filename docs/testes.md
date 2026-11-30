@@ -5,9 +5,10 @@
 | Nível | Onde | O que cobre |
 |---|---|---|
 | Unitário — domínio | `test/core`, `test/features/*/domain` | `Money`, `DecimalToCents`, `DateRange`, `LocalCalendar`, saldo, totais, série do gráfico, filtro, períodos, agrupamento, avaliação de cripto |
-| Unitário — dados | `test/features/*/data`, `test/features/crypto` | DTOs, mappers (lista branca), backend simulado, cache em disco, repositórios (cache, desatualizado, retry, deduplicação), cliente HTTP da CoinGecko com `MockClient` |
-| Unitário — ViewModels | `test/features/transactions/presentation`, `test/features/dashboard` | sequência de estados, debounce (`fake_async`), scroll infinito, filtros preservados, respostas obsoletas, preferência de saldo |
-| Widget | `test/widget` | carregando, vazio, erro com nova tentativa, offline, desatualizado, filtros, busca, detalhes e cópia do id, fonte 2×, tema escuro, contraste e área de toque |
+| Unitário — segurança e app | `test/core/security`, `test/core/observability`, `test/app` | cifra AES-GCM do cache (ida e volta, adulteração, chave errada ou inválida, falha do Keystore), handlers de crash, flavor e escolha do app Firebase por plataforma |
+| Unitário — dados | `test/features/*/data`, `test/features/crypto` | DTOs, mappers (lista branca), backend simulado, cache em disco cifrado (nada legível no disco, versão antiga apagada), repositórios (cache, desatualizado, retry, deduplicação), cliente HTTP da CoinGecko com `MockClient` |
+| Unitário — ViewModels | `test/features/transactions/presentation`, `test/features/dashboard` | sequência de estados, debounce (`fake_async`), scroll infinito, filtros preservados, respostas obsoletas, preferência de saldo, biometria ao revelar o saldo (autenticado, negado, aparelho sem bloqueio, ocultar sem pedir) |
+| Widget | `test/widget` | carregando, vazio, erro com nova tentativa, offline, autenticação negada mantendo o saldo oculto, desatualizado, filtros, busca, detalhes e cópia do id, fonte 2×, tema escuro, contraste e área de toque |
 | Integração | `integration_test/app_flow_test.dart` | dashboard → extrato → filtro → detalhes → voltar com o filtro preservado, usando backend simulado, repositório e mapper reais |
 
 Todos são determinísticos: relógio e calendário são injetados (UTC−3 fixo nos testes), o sorteio do jitter e a espera do retry também. A suíte passa com `TZ=UTC`, `TZ=Asia/Tokyo` e `TZ=America/Manaus`.
@@ -44,10 +45,15 @@ Cobertura diz que a linha rodou; não diz que o teste falharia se ela estivesse 
 | `DashboardViewModel` | recentes sem limite; não descarta resposta obsoleta; não grava preferência; período com um dia a mais; `== false` → `!= true` no aviso de bloqueio | mortas |
 | `AppFormatters` | centavos sem zero à esquerda; hora em UTC | mortas |
 | `MethodChannelDeviceSecurity` | `PlatformException` propaga | morta |
+| `DashboardViewModel` (biometria) | aparelho sem bloqueio vira negado; pede autenticação também ao ocultar; negado devolve sucesso; sem autenticador bloqueia | todas mortas |
+| `AesGcmCacheCipher` | falha do Keystore fica presa; aceita chave de qualquer tamanho | "qualquer tamanho" sobreviveu: o teste usava uma chave que nem era base64. Ganhou o caso "tamanho errado" e passou a matá-la |
+| `SharedPreferencesTransactionCache` (cifra) | não descarta conteúdo adulterado; não apaga o cache antigo em texto puro; grava em texto puro | mortas |
+| `FirebaseSettings` / `AppFlavor` | troca os apps dev e prod; `any` → `every` na checagem de campos; não normaliza o flavor; iOS com a chave do Android | mortas |
 
 ## O que ficou sem teste automatizado
 
 - **Código nativo Kotlin/Swift**: exigiria teste instrumentado em aparelho. O lado Dart do canal é testado com mock.
+- **`DeviceLocalAuthenticator` e `startCrashReporting`**: adaptadores finos sobre `local_auth` e Firebase, que precisam do aparelho. A regra que os usa (ViewModel, escolha do app Firebase) é testada com fakes; os adaptadores foram conferidos no emulador e no simulador. O Crashlytics recebeu um erro forçado de um build dev.
 - **API real da CoinGecko**: a suíte não depende de rede nem de cota. O contrato HTTP é testado com `MockClient`.
 - **Pixels dos gráficos**: golden tests são o próximo passo.
 - **`AppDependencies.production`**: só monta as peças; é exercitado ao rodar o app e no build.
@@ -63,7 +69,7 @@ fvm dart run tool/coverage_report.dart 70
 ```
 
 ```bash
-fvm flutter test integration_test/app_flow_test.dart
+fvm flutter test integration_test/app_flow_test.dart --flavor dev
 ```
 
-O último precisa de emulador ou aparelho. No CI ele roda num emulador Android.
+O último precisa de emulador ou aparelho (no iOS, sem `--flavor`). No CI ele roda num emulador Android.
