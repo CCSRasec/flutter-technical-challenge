@@ -68,24 +68,36 @@ jobs:
           channel: stable
           cache: true
 
-      - name: Configuração (chave opcional via secret)
+      # Secrets opcionais: sem eles o APK sai sem cotações e sem Crashlytics.
+      - name: Configuração (flavor prod)
         env:
           COINGECKO_API_KEY: ${{ secrets.COINGECKO_API_KEY }}
+          FIREBASE_PROJECT_ID: ${{ secrets.FIREBASE_PROJECT_ID }}
+          FIREBASE_MESSAGING_SENDER_ID: ${{ secrets.FIREBASE_MESSAGING_SENDER_ID }}
+          FIREBASE_ANDROID_API_KEY: ${{ secrets.FIREBASE_ANDROID_API_KEY }}
+          FIREBASE_ANDROID_APP_ID_PROD: ${{ secrets.FIREBASE_ANDROID_APP_ID_PROD }}
         run: |
-          jq -n --arg key "$COINGECKO_API_KEY" \
-            '{COINGECKO_API_KEY: $key, BACKEND_FAILURE_RATE: "0"}' > env.json
+          jq -n '{
+            APP_FLAVOR: "prod",
+            COINGECKO_API_KEY: env.COINGECKO_API_KEY,
+            BACKEND_FAILURE_RATE: "0",
+            FIREBASE_PROJECT_ID: env.FIREBASE_PROJECT_ID,
+            FIREBASE_MESSAGING_SENDER_ID: env.FIREBASE_MESSAGING_SENDER_ID,
+            FIREBASE_ANDROID_API_KEY: env.FIREBASE_ANDROID_API_KEY,
+            FIREBASE_ANDROID_APP_ID_PROD: env.FIREBASE_ANDROID_APP_ID_PROD
+          }' > env.json
 
       - name: Build
         run: |
           flutter pub get
-          flutter build apk --release --obfuscate \
+          flutter build apk --flavor prod --release --obfuscate \
             --split-debug-info=build/symbols \
             --dart-define-from-file=env.json
 
       - uses: actions/upload-artifact@v4
         with:
           name: app-release-apk
-          path: build/app/outputs/flutter-apk/app-release.apk
+          path: build/app/outputs/flutter-apk/app-prod-release.apk
 
       - uses: actions/upload-artifact@v4
         with:
@@ -125,4 +137,4 @@ jobs:
           target: google_apis
           arch: x86_64
           disable-animations: true
-          script: flutter test integration_test/app_flow_test.dart
+          script: flutter test integration_test/app_flow_test.dart --flavor dev

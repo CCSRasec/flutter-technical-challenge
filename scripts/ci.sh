@@ -28,10 +28,10 @@ echo "==> Cobertura mínima (domínio + ViewModels >= 70%)"
 $DART run tool/coverage_report.dart 70
 
 if [[ "${1:-}" != "--skip-build" ]]; then
-  echo "==> APK release ofuscado"
-  # Lê a chave de env.json se existir; sem ela o app roda em modo degradado.
+  echo "==> APK release ofuscado (flavor prod)"
+  # Lê chaves de env.json se existir; sem ele o app sobe sem cotações e sem Crashlytics.
   DEFINES=()
   [[ -f env.json ]] && DEFINES=(--dart-define-from-file=env.json)
-  $FLUTTER build apk --release --obfuscate --split-debug-info=build/symbols "${DEFINES[@]+"${DEFINES[@]}"}"
-  echo "APK: build/app/outputs/flutter-apk/app-release.apk"
+  $FLUTTER build apk --flavor prod --release --obfuscate --split-debug-info=build/symbols "${DEFINES[@]+"${DEFINES[@]}"}"
+  echo "APK: build/app/outputs/flutter-apk/app-prod-release.apk"
 fi
