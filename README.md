@@ -192,6 +192,19 @@ Como investigar lentidão e consumo de API com o DevTools: [docs/performance.md]
 4. Observabilidade: contagem de chamadas por endpoint e taxa de 429, tempo de sincronização ([docs/performance.md](docs/performance.md)).
 5. Time maior: pacotes por feature (workspaces), design system com `ThemeExtension`, contratos de API versionados, CODEOWNERS e CI obrigatório no PR.
 
+## Uso de IA
+
+Usei o Claude Code (Anthropic) como assistente de desenvolvimento ao longo do desafio, principalmente para acelerar a escrita de código, testes e documentação.
+
+Ficaram comigo: o escopo (atender o enunciado e os requisitos da vaga), as decisões de arquitetura e trade-offs registradas nos ADRs, a escolha de integrações (CoinGecko, Firebase, biometria), a organização do histórico em commits por contexto e a revisão do que entrou no repositório.
+
+Como validei o que foi gerado:
+
+- testes unitários, de widget e de integração, rodando em três fusos horários;
+- mutação manual nas regras de negócio, para confirmar que os testes pegam o erro; os mutantes que sobreviveram viraram testes novos;
+- execução real em emulador Android e simulador iOS, incluindo envio de crash ao Crashlytics;
+- CI no GitHub Actions; falhas foram reproduzidas localmente antes da correção.
+
 ## Checklist do enunciado
 
 ### Requisitos funcionais
