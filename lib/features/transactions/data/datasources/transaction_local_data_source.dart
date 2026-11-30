@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../../core/security/cache_cipher.dart';
 import '../dtos/transaction_dto.dart';
 
 /// O que foi gravado na última sincronização bem-sucedida.
@@ -21,20 +22,27 @@ abstract interface class TransactionLocalDataSource {
   Future<void> write(CachedTransactions cache);
 }
 
-/// Guarda o JSON cru do backend: na leitura ele passa pelo mesmo mapper que
-/// valida a resposta do servidor.
+/// Guarda o JSON cru do backend, cifrado: na leitura ele passa pelo mesmo
+/// mapper que valida a resposta do servidor.
 final class SharedPreferencesTransactionCache
     implements TransactionLocalDataSource {
-  SharedPreferencesTransactionCache(this._preferences);
+  SharedPreferencesTransactionCache(this._preferences, this._cipher);
 
-  static const _key = 'transactions_cache_v1';
+  static const key = 'transactions_cache_v2';
+
+  /// Versão antiga, em texto puro. Apagada no primeiro acesso.
+  static const legacyKey = 'transactions_cache_v1';
 
   final SharedPreferences _preferences;
+  final CacheCipher _cipher;
 
   @override
   Future<CachedTransactions?> read() async {
-    final raw = _preferences.getString(_key);
-    if (raw == null) return null;
+    await _dropLegacy();
+    final sealed = _preferences.getString(key);
+    if (sealed == null) return null;
+    final raw = await _cipher.open(sealed);
+    if (raw == null) return _discard();
     try {
       final json = jsonDecode(raw);
       if (json case <String, Object?>{'synced_at': final String syncedAt}) {
@@ -59,11 +67,18 @@ final class SharedPreferencesTransactionCache
       'synced_at': cache.syncedAt.toUtc().toIso8601String(),
       'data': [for (final item in cache.items) item.toJson()],
     });
-    await _preferences.setString(_key, raw);
+    await _preferences.setString(key, await _cipher.seal(raw));
+    await _dropLegacy();
+  }
+
+  Future<void> _dropLegacy() async {
+    if (_preferences.containsKey(legacyKey)) {
+      await _preferences.remove(legacyKey);
+    }
   }
 
   Future<CachedTransactions?> _discard() async {
-    await _preferences.remove(_key);
+    await _preferences.remove(key);
     return null;
   }
 }

@@ -5,6 +5,7 @@ import '../core/formatting/app_formatters.dart';
 import '../core/platform/device_security.dart';
 import '../core/platform/local_authenticator.dart';
 import '../core/preferences/user_preferences.dart';
+import '../core/security/cache_cipher.dart';
 import '../core/time/local_calendar.dart';
 import '../features/crypto/data/datasources/coingecko_remote_data_source.dart';
 import '../features/crypto/data/demo_wallet.dart';
@@ -39,7 +40,10 @@ final class AppDependencies {
           referenceDate: now(),
           failureRate: config.backendFailureRate,
         ),
-        local: SharedPreferencesTransactionCache(prefs),
+        local: SharedPreferencesTransactionCache(
+          prefs,
+          AesGcmCacheCipher(const SecureStorageKeyStore()),
+        ),
         now: now,
       ),
       cryptoRepository: config.hasCoinGeckoKey

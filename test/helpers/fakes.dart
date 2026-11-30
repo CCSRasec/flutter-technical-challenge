@@ -4,6 +4,7 @@ import 'package:extrato_financeiro/core/platform/device_security.dart';
 import 'package:extrato_financeiro/core/platform/local_authenticator.dart';
 import 'package:extrato_financeiro/core/preferences/user_preferences.dart';
 import 'package:extrato_financeiro/core/result/result.dart';
+import 'package:extrato_financeiro/core/security/cache_cipher.dart';
 import 'package:extrato_financeiro/core/time/local_calendar.dart';
 import 'package:extrato_financeiro/features/crypto/domain/entities/crypto_wallet.dart';
 import 'package:extrato_financeiro/features/crypto/domain/repositories/crypto_repository.dart';
@@ -94,6 +95,29 @@ final class MemoryPreferences implements UserPreferences {
   @override
   Future<void> saveBalanceHidden({required bool hidden}) async {
     balanceHidden = hidden;
+  }
+}
+
+final class MemoryKeyStore implements KeyStore {
+  MemoryKeyStore([Map<String, String>? values]) : values = {...?values};
+
+  final Map<String, String> values;
+  int writes = 0;
+  bool failNextRead = false;
+
+  @override
+  Future<String?> read(String name) async {
+    if (failNextRead) {
+      failNextRead = false;
+      throw Exception('keystore indisponível');
+    }
+    return values[name];
+  }
+
+  @override
+  Future<void> write(String name, String value) async {
+    writes++;
+    values[name] = value;
   }
 }
 

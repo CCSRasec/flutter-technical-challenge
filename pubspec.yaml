@@ -7,8 +7,10 @@ environment:
   sdk: ^3.14.0
 
 dependencies:
+  cryptography: ^2.9.0
   flutter:
     sdk: flutter
+  flutter_secure_storage: ^11.2.0
   http: ^1.6.0
   intl: ^0.20.3
   local_auth: ^3.0.2
