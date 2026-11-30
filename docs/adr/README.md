@@ -14,3 +14,5 @@ Cada ADR registra uma decisão: o contexto, o que foi escolhido, as alternativas
 | [0008](0008-backend-simulado-e-coingecko.md) | Backend simulado para o extrato, CoinGecko para a carteira cripto |
 | [0009](0009-rede-retry-deduplicacao.md) | Retry com backoff e jitter, deduplicação e respostas obsoletas |
 | [0010](0010-integracao-nativa.md) | Canal nativo Kotlin/Swift para checar o bloqueio de tela |
+| [0011](0011-firebase-crashlytics-e-flavors.md) | Firebase Crashlytics e flavors dev/prod, configurados pelo `env.json` |
+| [0012](0012-cache-cifrado-e-biometria.md) | Cache cifrado (AES-GCM, chave no Keystore/Keychain) e biometria para revelar o saldo |

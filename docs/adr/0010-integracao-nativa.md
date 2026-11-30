@@ -17,7 +17,7 @@ A vaga pede integração com código nativo (Kotlin e Swift). Para um app financ
 ## Alternativas descartadas
 
 - **Pigeon**: gera código tipado dos dois lados e evita erro de string no nome do canal/método. É o caminho para um canal com vários métodos. Para um único `bool`, o `MethodChannel` manual é mais fácil de explicar.
-- **`local_auth`** para exigir biometria ao mostrar o saldo: é um diferencial listado no enunciado e fica como evolução.
+- **Usar `local_auth` também para esta checagem**: o plugin responde se há biometria, mas não se há bloqueio de tela. O `local_auth` entrou depois, para outra coisa: pedir biometria ao revelar o saldo ([ADR 0012](0012-cache-cifrado-e-biometria.md)).
 
 ## Consequências
 

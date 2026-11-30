@@ -9,7 +9,7 @@ O saldo precisa ser calculado no domínio a partir de uma fonte única. Mas a AP
 ## Decisão
 
 1. **Sincronização completa.** O repositório percorre todas as páginas pelo cursor, deduplica pelo id e só então monta o snapshot (tudo ou nada: uma página falhou, nada é aceito). `maxPages` protege contra cursor infinito.
-2. **Cache local.** O JSON cru do backend é gravado (`SharedPreferencesTransactionCache`) com o instante da sincronização. Na leitura ele passa pelo **mesmo mapper**: cache corrompido ou adulterado é descartado, nunca exibido.
+2. **Cache local.** O JSON cru do backend é gravado cifrado (`SharedPreferencesTransactionCache`, [ADR 0012](0012-cache-cifrado-e-biometria.md)) com o instante da sincronização. Na leitura ele passa pelo **mesmo mapper**: cache corrompido ou adulterado é descartado, nunca exibido.
 3. **Política de leitura** (`load({forceRefresh})`):
    - cache com menos de 5 minutos e sem `forceRefresh` → usa o cache, sem rede;
    - caso contrário → servidor; se der certo, grava e devolve;
@@ -28,5 +28,5 @@ O saldo precisa ser calculado no domínio a partir de uma fonte única. Mas a AP
 ## Limitações conhecidas
 
 - **Não escala para históricos enormes.** Com 200 mil transações, sincronizar tudo a cada abertura é inviável. A evolução é sincronizar uma **janela** (por exemplo, 12 meses) e pedir ao servidor um **saldo de abertura** no início dela, com sincronização incremental (`updated_since`) em vez de completa.
-- O cache em `SharedPreferences` não é criptografado. Os dados aqui são fictícios. Com dados reais, o caminho é um banco criptografado (SQLCipher) com a chave no Keystore/Keychain (`flutter_secure_storage`).
+- O cache fica no `SharedPreferences`, cifrado com AES-256-GCM e com a chave no Keystore/Keychain ([ADR 0012](0012-cache-cifrado-e-biometria.md)).
 - O backend simulado gera datas relativas ao momento em que o app abre. Por isso, entre uma abertura e outra, o "servidor" muda as datas, e o cache reflete a última versão.
