@@ -49,3 +49,8 @@ app.*.map.json
 
 # FVM Version Cache
 .fvm/
+# Segredos locais (copie env.example.json para env.json)
+env.json
+
+# Símbolos do --split-debug-info
+/build/symbols/
