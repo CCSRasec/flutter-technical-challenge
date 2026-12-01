@@ -102,6 +102,10 @@ Use `--skip-build` para pular o APK.
 
 ## APK de release
 
+**Download pronto:** [Releases](https://github.com/CCSRasec/flutter-technical-challenge/releases/latest) (`app-prod-release.apk`, gerado pelo CI, com o SHA-256 nas notas da versão).
+
+Para gerar localmente:
+
 ```bash
 fvm flutter build apk --flavor prod --release --obfuscate --split-debug-info=build/symbols --dart-define-from-file=env.json
 ```
@@ -273,7 +277,7 @@ Como validei o que foi gerado:
 | Entregável | Situação |
 |---|---|
 | Repositório Git público com commits coesos | histórico em Conventional Commits, um contexto por commit |
-| APK de release | artefato `app-release-apk` de cada execução do CI, ou local (`build/app/outputs/flutter-apk/app-prod-release.apk`) |
+| APK de release | [Releases do GitHub](https://github.com/CCSRasec/flutter-technical-challenge/releases/latest); também é artefato `app-release-apk` de cada execução do CI, ou local (`build/app/outputs/flutter-apk/app-prod-release.apk`) |
 | README | este arquivo |
 | ADRs (camadas, fluxo, estado, cache, erros, trade-offs) | `docs/adr/` |
 | Testes e relatório de cobertura | `test/`, `integration_test/`, [docs/testes.md](docs/testes.md); relatório em `coverage/` (artefato do CI) |
