@@ -121,6 +121,36 @@ void main() {
     }
   });
 
+  test('sem conexão, responde como servidor inalcançável', () async {
+    final api = SimulatedTransactionBackend(
+      referenceDate: _referencia,
+      latency: Duration.zero,
+      isOnline: () async => false,
+    );
+
+    await expectLater(
+      api.fetchPage(limit: 10),
+      throwsA(isA<NoConnectionException>()),
+    );
+  });
+
+  test('a conexão é conferida a cada página', () async {
+    var online = true;
+    final api = SimulatedTransactionBackend(
+      referenceDate: _referencia,
+      latency: Duration.zero,
+      isOnline: () async => online,
+    );
+
+    final primeira = await api.fetchPage(limit: 10);
+    online = false;
+
+    await expectLater(
+      api.fetchPage(cursor: primeira.nextCursor, limit: 10),
+      throwsA(isA<NoConnectionException>()),
+    );
+  });
+
   test('com taxa de falha 0, nenhuma chamada falha', () async {
     final api = backend(failureRandom: Random(7));
 

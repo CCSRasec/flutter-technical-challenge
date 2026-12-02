@@ -7,6 +7,10 @@ import 'transaction_remote_data_source.dart';
 
 /// Backend falso que responde como uma API real: JSON, cursor, latência e
 /// falhas sob demanda. Mesma [seed], mesmos dados.
+///
+/// Os dados ficam em memória, então sem [isOnline] o modo avião não teria
+/// efeito no extrato. Com ele, sem rede o backend fica inalcançável como um
+/// servidor de verdade.
 final class SimulatedTransactionBackend implements TransactionRemoteDataSource {
   SimulatedTransactionBackend({
     required DateTime referenceDate,
@@ -15,9 +19,11 @@ final class SimulatedTransactionBackend implements TransactionRemoteDataSource {
     this.latency = const Duration(milliseconds: 600),
     this.failureRate = 0,
     Random? failureRandom,
+    Future<bool> Function()? isOnline,
   }) : assert(failureRate >= 0 && failureRate <= 1),
        _records = _generate(referenceDate.toUtc(), count, Random(seed)),
-       _failureRandom = failureRandom ?? Random();
+       _failureRandom = failureRandom ?? Random(),
+       _isOnline = isOnline ?? _alwaysOnline;
 
   final Duration latency;
 
@@ -26,6 +32,9 @@ final class SimulatedTransactionBackend implements TransactionRemoteDataSource {
 
   final List<Map<String, Object?>> _records;
   final Random _failureRandom;
+  final Future<bool> Function() _isOnline;
+
+  static Future<bool> _alwaysOnline() async => true;
 
   @override
   Future<TransactionPageDto> fetchPage({
@@ -33,6 +42,7 @@ final class SimulatedTransactionBackend implements TransactionRemoteDataSource {
     required int limit,
   }) async {
     await Future<void>.delayed(latency);
+    if (!await _isOnline()) throw const NoConnectionException();
     _maybeFail();
 
     final offset = _decodeCursor(cursor);

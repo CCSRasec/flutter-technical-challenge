@@ -2,6 +2,7 @@ import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../core/formatting/app_formatters.dart';
+import '../core/network/connectivity.dart';
 import '../core/platform/device_security.dart';
 import '../core/platform/local_authenticator.dart';
 import '../core/preferences/user_preferences.dart';
@@ -39,6 +40,7 @@ final class AppDependencies {
         remote: SimulatedTransactionBackend(
           referenceDate: now(),
           failureRate: config.backendFailureRate,
+          isOnline: const SocketConnectivity().isOnline,
         ),
         local: SharedPreferencesTransactionCache(
           prefs,
