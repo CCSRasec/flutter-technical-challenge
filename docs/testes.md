@@ -36,6 +36,7 @@ Cobertura diz que a linha rodou; não diz que o teste falharia se ela estivesse 
 | `TransactionCalculator.series` | conta pendente; resto no trecho errado; dia UTC em vez do local | mortas |
 | `CryptoValuation` | trunca; meio sempre para cima | mortas |
 | `TransactionRepositoryImpl` | nunca usa cache; `<` → `<=` no TTL; ignora `forceRefresh`; não marca desatualizado; não grava; sem deduplicação; sem retry por página | todas mortas |
+| `SimulatedTransactionBackend` / `SocketConnectivity` | condição de conexão invertida; sem checagem; checa só a primeira página; `SocketException` vira online; sempre online | todas mortas |
 | `SharedPreferencesTransactionCache` | não apaga cache corrompido; aceita data sem fuso | mortas |
 | `CryptoRepositoryImpl` | TTL ignorado; `<` → `<=`; chave do histórico sem o período | mortas |
 | `HttpCoinGeckoDataSource` | sem o header da chave; perde o Retry-After | mortas |

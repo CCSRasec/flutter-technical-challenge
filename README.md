@@ -76,8 +76,8 @@ No iOS, sem o `--flavor`.
 
 ### Resultado atual
 
-- **280 testes** unitários e de widget passando, determinísticos com `TZ=UTC`, `TZ=Asia/Tokyo` e no fuso local.
-- Cobertura: domínio **91,0%**, ViewModels **98,1%**, domínio + ViewModels **95,4%**, total **92,6%**.
+- **285 testes** unitários e de widget passando, determinísticos com `TZ=UTC`, `TZ=Asia/Tokyo` e no fuso local.
+- Cobertura: domínio **91,0%**, ViewModels **98,1%**, domínio + ViewModels **95,4%**, total **92,5%**.
 - Testes de regra de negócio validados com **mutação manual**: dois sobreviventes reais viraram testes novos e um era equivalente. Estratégia, casos de borda, mutações e o que ficou sem teste em [docs/testes.md](docs/testes.md).
 
 ## CI
@@ -182,6 +182,7 @@ Como investigar lentidão e consumo de API com o DevTools: [docs/performance.md]
 
 - Sincronizar o histórico inteiro não escala para centenas de milhares de transações. A evolução é uma janela + saldo de abertura + sincronização incremental ([ADR 0005](docs/adr/0005-offline-first-e-cache.md)).
 - O backend simulado gera datas relativas à abertura do app: a cada abertura, as datas "andam".
+- O backend simulado roda dentro do app; para o modo avião ter efeito no extrato, ele confere a conexão real abrindo um socket com o host da CoinGecko ([ADR 0008](docs/adr/0008-backend-simulado-e-coingecko.md)).
 - Limite da CoinGecko (plano Demo, cerca de 30 chamadas/min e cota mensal; confira a página de preços): mitigado com TTL de 1 min, deduplicação e backoff, mas um uso intenso ainda pode receber 429, que aparece como "Muitas requisições".
 - O `http` não cancela requisições em andamento: respostas obsoletas são descartadas no ViewModel.
 - O teste de integração foi executado localmente num emulador Android (API 37) e num simulador iPhone 17 (iOS 27); no CI, roda num emulador Android.
